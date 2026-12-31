@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
 <title>韓語期末練習</title>
-<meta name="claude:search" content="首爾大韓國語 1A 第1到4課及補充單字練習，分成文法和單字兩區。單字區有選擇題、手寫練習、單字卡和可搜尋的單字表。另有作業、期末考題與隨機出題的模擬考。墨綠與黃色版面。">
+<meta name="claude:search" content="首爾大韓國語 1A 第1到4課及補充單字練習，分成字母（母音子音）、文法和單字區。單字區有選擇題、手寫練習、單字卡和可搜尋的單字表。另有作業、期末考題與隨機出題的模擬考。墨綠與黃色版面。">
 <style>
 :root{--bg:#f2f6f3;--card:#fff;--ink:#17302c;--sub:#5b736d;--line:#d3e2dc;--main:#0f6e60;--band:#123f38;--on:#fff;--hi:#ffd86b;--ok:#146c43;--okbg:#dcf5e6;--no:#b3261e;--nobg:#fde8e6;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1b19;--card:#152a27;--ink:#e5f2ee;--sub:#9dbbb3;--line:#2b4a44;--main:#6fd3bd;--band:#0a2b26;--on:#062420;--hi:#e8bd4a;--ok:#86dba8;--okbg:#14382a;--no:#ffa49b;--nobg:#43201f;color-scheme:dark}}
@@ -69,10 +69,12 @@ input{border-radius:12px;padding:.6rem .9rem}
 .gs{padding:1rem;background:var(--bg);border-bottom:2px solid var(--main);line-height:1.9}.gs img{display:block;max-width:100%;margin:auto;border-radius:8px;background:#fff}
 .grp .ex{border:0;border-radius:0;margin:0}.grp .ex+.ex{border-top:1px dashed var(--line)}
 .grp.solo{border-color:var(--line)}.solo .gh{background:var(--bg);color:var(--ink)}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.2rem,1fr));gap:.5rem;margin:.5rem 0 1.25rem}
+.abc button{border-radius:14px;font-size:1.8rem;line-height:1.3;padding:.5rem 0}.abc small{display:block;font-size:.8rem;color:var(--sub)}
 </style>
 </head>
 <body>
-<header><h1>한국어 1A<small>韓語期末練習</small></h1><nav><a href="#grammar">文法</a><a href="#vocab">單字</a><a href="#hw">作業</a><a href="#exam">期末考題</a><a href="#mock">模擬考</a></nav></header>
+<header><h1>한국어 1A<small>韓語期末練習</small></h1><nav><a href="#abc">字母</a><a href="#grammar">文法</a><a href="#vocab">單字</a><a href="#hw">作業</a><a href="#exam">期末考題</a><a href="#mock">模擬考</a></nav></header>
 <main><aside id="side"></aside><section id="box" aria-live="polite"></section></main>
 <p class="meta c" id="tts" role="status"></p>
 <script>
@@ -274,7 +276,56 @@ function paper(exam,isMock){const S=$("side"),box=$("box");S.innerHTML="";box.in
    checks.push(check);d.append(r,fb);if(!exam)d.append(btn("對答案",check));sec.append(d)});
   box.append(sec)});
  if(exam){const res=el("p","q");box.append(btn("交卷",()=>{const k=checks.filter(f=>f()).length;res.textContent=`答對 ${k} / ${list.length}`},"go")," ",btn("重新作答",()=>paper(true,isMock)),res)}}
-function route(){const h=location.hash;if(h==="#hw"||h==="#exam"||h==="#mock"){for(const a of document.querySelectorAll("nav a"))a.hash===h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");return paper(h!=="#hw",h==="#mock")}tab=location.hash==="#vocab"?"v":"g";if(tab==="g"&&L===5)L=0;
+// 字母（母音・子音）練習：[字母, 羅馬拼音, 播放用音節]
+const HG=(t)=>t.split(",").map(x=>x.split(" "));
+const ABC=[["基本母音","v",HG("ㅏ a 아,ㅑ ya 야,ㅓ eo 어,ㅕ yeo 여,ㅗ o 오,ㅛ yo 요,ㅜ u 우,ㅠ yu 유,ㅡ eu 으,ㅣ i 이")],
+ ["複合母音","v",HG("ㅐ ae 애,ㅒ yae 얘,ㅔ e 에,ㅖ ye 예,ㅘ wa 와,ㅙ wae 왜,ㅚ oe 외,ㅝ wo 워,ㅞ we 웨,ㅟ wi 위,ㅢ ui 의")],
+ ["基本子音","c",HG("ㄱ g/k 가,ㄴ n 나,ㄷ d/t 다,ㄹ r/l 라,ㅁ m 마,ㅂ b/p 바,ㅅ s 사,ㅇ 無聲/ng 아,ㅈ j 자,ㅊ ch 차,ㅋ k 카,ㅌ t 타,ㅍ p 파,ㅎ h 하")],
+ ["雙子音","c",HG("ㄲ kk 까,ㄸ tt 따,ㅃ pp 빠,ㅆ ss 싸,ㅉ jj 짜")]];
+// 現代首爾音幾乎同音的字母，聽力題不會同時出現在選項裡
+const SAME={"애":"에","얘":"예","왜":"웨","외":"웨"},snd=x=>SAME[x[2]]||x[2];
+let AM="table",AK="all",AL=[],AI=0,AS=0,AW=[];
+const abcSet=()=>ABC.filter(g=>AK==="all"||g[1]===AK);
+const abcAll=()=>abcSet().flatMap(g=>g[2].map(x=>[...x,g[1]]));
+function abc(){const S=$("side");S.innerHTML="";
+ const row=(items,cur,set)=>{const r=document.createElement("div");r.className="modes";r.style.gridTemplateColumns=`repeat(${items.length},1fr)`;
+  for(const[v,t]of items){const x=btn(t,()=>{set(v);abc()});x.setAttribute("aria-pressed",cur===v);r.append(x)}S.append(r)};
+ row([["table","字母表"],["read","看字選音"],["listen","聽音選字"],["write","手寫"]],AM,v=>AM=v);
+ row([["all","全部"],["v","母音"],["c","子音"]],AK,v=>AK=v);
+ AM==="table"?abcTable():abcStart()}
+function abcTable(){const box=$("box");box.innerHTML='<p class="meta">點字母聽發音。子音會搭配母音 ㅏ 唸出來，例如 ㄱ 唸「가」。</p>';
+ for(const[t,,l]of abcSet()){const h=document.createElement("h2");h.textContent=t;h.style.fontSize="1.05rem";
+  const g=document.createElement("div");g.className="abc";
+  for(const[c,r,y]of l){const x=btn(c,()=>say(y));x.insertAdjacentHTML("beforeend",`<small>${r}</small>`);g.append(x)}
+  box.append(h,g)}}
+function abcStart(only){AL=mix(only||abcAll());AI=AS=0;AW=[];AM==="write"?abcWrite():abcQuiz()}
+function abcDone(box){box.innerHTML=`<p class="q">${AM==="write"?"寫對":"答對"} ${AS} / ${AL.length}</p><div class="c"></div>`;
+ const d=box.querySelector(".c"),w=AW;if(w.length)d.append(btn(`再練錯的 ${w.length} 個`,()=>abcStart(w),"go")," ");d.append(btn("全部重來",()=>abcStart()))}
+function abcQuiz(){const box=$("box");if(AI>=AL.length)return abcDone(box);
+ const w=AL[AI],hear=AM==="listen",k=hear?0:1,seen=new Set([snd(w)]);
+ const others=mix(abcAll().filter(x=>x[3]===w[3])).filter(x=>!seen.has(snd(x))&&seen.add(snd(x))).slice(0,3);
+ box.innerHTML=`<p class="meta">第 ${AI+1} / ${AL.length} 題</p><div class="bar"><i style="width:${(AI+1)/AL.length*100}%"></i></div><p class="q">${hear?"🎧":w[0]}</p><p class="meta c">${hear?"聽聲音，選出對的字母":"這個字母怎麼唸？"}</p><div class="c"></div><div class="opts"></div><p id="fb" class="c"></p>`;
+ if(hear){box.querySelector(".q+.meta+.c").append(spk(w[2],"🔊 再聽一次"));say(w[2])}
+ const opts=box.querySelector(".opts");
+ for(const o of mix([w,...others])){const x=btn(o[k],()=>{const ok=o===w;
+   [...opts.children].forEach(y=>{y.disabled=true;if(y.textContent===w[k]){y.className="ok";y.textContent="✓ "+w[k]}});
+   if(ok)AS++;else{AW.push(w);x.className="no";x.textContent="✗ "+o[k]}
+   $("fb").textContent=`${ok?"答對了":"答錯了"}。${w[0]}［${w[1]}］，例：${w[2]}`;
+   const n=btn(AI+1<AL.length?"下一題":"看成績",()=>{AI++;abcQuiz()},"go");box.append(spk(w[2])," ",n);n.focus()});opts.append(x)}}
+function abcWrite(){const box=$("box");if(AI>=AL.length)return abcDone(box);
+ const w=AL[AI];
+ box.innerHTML=`<p class="meta">第 ${AI+1} / ${AL.length} 題。寫出這個${w[3]==="v"?"母音":"子音"}。</p><p class="q">${w[1]}</p><div class="pad"><span lang="ko" style="font-size:7rem;visibility:hidden">${w[0]}</span><canvas aria-label="手寫區"></canvas></div><div class="c" id="fb"></div>`;
+ const c=box.querySelector("canvas"),g=box.querySelector(".pad span"),fb=$("fb"),r=devicePixelRatio||1;
+ c.width=c.clientWidth*r;c.height=c.clientHeight*r;
+ const x=c.getContext("2d");x.scale(r,r);x.lineWidth=6;x.lineCap=x.lineJoin="round";x.strokeStyle=getComputedStyle(c).color;
+ let down=false;
+ c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(e.offsetX,e.offsetY);x.lineTo(e.offsetX+.1,e.offsetY);x.stroke()};
+ c.onpointermove=e=>{if(down){x.lineTo(e.offsetX,e.offsetY);x.stroke()}};
+ c.onpointerup=c.onpointercancel=()=>down=false;
+ const mark=ok=>{ok?AS++:AW.push(w);AI++;abcWrite()};
+ const check=btn("對答案",()=>{g.style.visibility="visible";check.remove();fb.append(" ",btn("寫對了",()=>mark(true),"go")," ",btn("寫錯了",()=>mark(false)))},"go");
+ fb.append(spk(w[2])," ",btn("清除",()=>x.clearRect(0,0,c.width,c.height))," ",check)}
+function route(){const h=location.hash;if(h==="#abc"){for(const a of document.querySelectorAll("nav a"))a.hash===h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");return abc()}if(h==="#hw"||h==="#exam"||h==="#mock"){for(const a of document.querySelectorAll("nav a"))a.hash===h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");return paper(h!=="#hw",h==="#mock")}tab=location.hash==="#vocab"?"v":"g";if(tab==="g"&&L===5)L=0;
  for(const a of document.querySelectorAll("nav a"))a.toggleAttribute("aria-current",false),a.hash===(tab==="v"?"#vocab":"#grammar")&&a.setAttribute("aria-current","page");
  side();start()}
 onhashchange=route;route();
